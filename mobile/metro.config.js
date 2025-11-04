@@ -1,19 +1,33 @@
+const { getDefaultConfig } = require('@expo/metro-config');
+
+const defaultConfig = getDefaultConfig(__dirname);
+
 module.exports = {
+  ...defaultConfig,
+  maxWorkers: 4,
   transformer: {
+    ...defaultConfig.transformer,
+    assetPlugins: ['expo-asset/tools/hashAssetFiles'],
     getTransformOptions: async () => ({
       transform: {
         experimentalImportSupport: false,
         inlineRequires: true,
+        globalRequire: true,
       },
     }),
   },
   resolver: {
+    sourceExts: [...defaultConfig.resolver.sourceExts, 'mjs', 'cjs', 'ts', 'tsx'],
+    ...defaultConfig.resolver,
     assetExts: [
-      'bmp', 'gif', 'jpg', 'jpeg', 'png', 'psd', 'webp', 
-      'm4v', 'mov', 'mp4', 'mpeg', 'mpg', 'webm', 
-      'aac', 'aiff', 'caf', 'm4a', 'mp3', 'wav', 
-      'html', 'pdf', 'json'
+      ...defaultConfig.resolver.assetExts,
+      'png',
+      'jpg',
+      'jpeg',
+      'gif',
+      'bmp',
+      'webp'
     ],
-    sourceExts: ['js', 'jsx', 'ts', 'tsx', 'json'],
+    sourceExts: [...defaultConfig.resolver.sourceExts],
   },
 };

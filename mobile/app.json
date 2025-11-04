@@ -1,4 +1,25 @@
 {
+  "expo": {
+    "name": "YAZPAY",
+    "slug": "yazpay-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "entryPoint": "./index.js",
+    "jsEngine": "hermes",
+    "sdkVersion": "54.0.0",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.yazpay.mobile",
+      "jsEngine": "jsc"
+    },
+    "android": {
+      "package": "com.yazpay.mobile"
+    }
+  },
   "name": "YAZPAY",
   "displayName": "YAZPAY"
 }
