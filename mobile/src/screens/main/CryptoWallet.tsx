@@ -10,8 +10,14 @@ import {
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store';
 import Icon from 'react-native-vector-icons/Ionicons';
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { MainTabParamList } from '../../navigation/MainTabNavigator';
 
-const CryptoWallet = () => {
+type CryptoWalletScreenProps = {
+  navigation: BottomTabNavigationProp<MainTabParamList, 'Crypto'>;
+};
+
+const CryptoWallet = ({ navigation }: CryptoWalletScreenProps) => {
   const { cryptoBalances, walletAddress } = useSelector((state: RootState) => state.wallet);
 
   const cryptoTransactions = useSelector((state: RootState) => 

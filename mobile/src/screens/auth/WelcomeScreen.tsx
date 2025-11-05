@@ -24,7 +24,7 @@ const WelcomeScreen: React.FC<Props> = ({ navigation }) => {
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
         <View style={styles.logoContainer}>
-          <Text style={styles.logo}>YAZPAY</Text>
+          <Text style={styles.logo}>Brimstart Wallet</Text>
           <Text style={styles.tagline}>
             Your Naira, Managed Securely.{'\n'}Your Crypto, Truly Yours.
           </Text>

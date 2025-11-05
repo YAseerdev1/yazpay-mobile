@@ -1,91 +1,71 @@
 import { ethers } from 'ethers';
 import * as Keychain from 'react-native-keychain';
 
-export class CryptoWalletService {
+interface WalletResponse {
+  address: string;
+  seedPhrase: string;
+}
+
+class CryptoWalletService {
   private wallet: ethers.Wallet | null = null;
 
-  async generateWallet(): Promise<{ address: string; seedPhrase: string }> {
+  generateWallet = async (): Promise<WalletResponse> => {
     try {
-      // Generate random mnemonic
-      const mnemonic = ethers.Wallet.createRandom().mnemonic.phrase;
-      this.wallet = ethers.Wallet.fromMnemonic(mnemonic);
-      
-      // Store seed phrase securely (in production, use more secure storage)
-      await Keychain.setGenericPassword('yazpay_seed_phrase', mnemonic, {
-        service: 'yazpay_wallet',
-      });
+      const wallet = ethers.Wallet.createRandom();
+      const mnemonic = wallet.mnemonic?.phrase;
+
+      if (!mnemonic) {
+        throw new Error('Failed to generate mnemonic');
+      }
+
+      this.wallet = wallet;
+
+      try {
+        await Keychain.setInternetCredentials(
+          'yazpay_wallet',
+          'wallet_seed',
+          mnemonic
+        );
+      } catch (keychainError) {
+        console.warn('Failed to save to keychain:', keychainError);
+      }
 
       return {
-        address: this.wallet.address,
+        address: wallet.address,
         seedPhrase: mnemonic,
       };
     } catch (error) {
-      console.error('Error generating wallet:', error);
+      console.error('Wallet generation failed:', error);
       throw new Error('Failed to generate wallet');
     }
-  }
+  };
 
-  async restoreWallet(seedPhrase: string): Promise<string> {
+  restoreWallet = async (seedPhrase: string): Promise<string> => {
     try {
       this.wallet = ethers.Wallet.fromMnemonic(seedPhrase);
       return this.wallet.address;
     } catch (error) {
-      console.error('Error restoring wallet:', error);
+      console.error('Wallet restoration failed:', error);
       throw new Error('Invalid seed phrase');
     }
-  }
+  };
 
-  async getBalance(address: string): Promise<string> {
+  getBalance = async (address: string): Promise<string> => {
+    if (!address) {
+      return '0';
+    }
+
     try {
-      // Using Ethereum mainnet provider
-      const provider = new ethers.providers.InfuraProvider('mainnet', 'YOUR_INFURA_PROJECT_ID');
+      const provider = new ethers.providers.JsonRpcProvider(
+        'https://mainnet.infura.io/v3/YOUR_INFURA_KEY'
+      );
       const balance = await provider.getBalance(address);
       return ethers.utils.formatEther(balance);
     } catch (error) {
-      console.error('Error getting balance:', error);
+      console.error('Balance check failed:', error);
       return '0';
     }
-  }
-
-  async sendTransaction(to: string, amount: string, privateKey: string): Promise<string> {
-    try {
-      const provider = new ethers.providers.InfuraProvider('mainnet', 'YOUR_INFURA_PROJECT_ID');
-      const wallet = new ethers.Wallet(privateKey, provider);
-      
-      const transaction = {
-        to,
-        value: ethers.utils.parseEther(amount),
-        gasLimit: 21000,
-      };
-
-      const tx = await wallet.sendTransaction(transaction);
-      return tx.hash;
-    } catch (error) {
-      console.error('Error sending transaction:', error);
-      throw new Error('Transaction failed');
-    }
-  }
-
-  async getTokenBalance(tokenAddress: string, walletAddress: string): Promise<string> {
-    try {
-      // ERC-20 token ABI (simplified)
-      const tokenABI = [
-        'function balanceOf(address) view returns (uint256)',
-        'function decimals() view returns (uint8)',
-      ];
-
-      const provider = new ethers.providers.InfuraProvider('mainnet', 'YOUR_INFURA_PROJECT_ID');
-      const tokenContract = new ethers.Contract(tokenAddress, tokenABI, provider);
-      
-      const balance = await tokenContract.balanceOf(walletAddress);
-      const decimals = await tokenContract.decimals();
-      
-      return ethers.utils.formatUnits(balance, decimals);
-    } catch (error) {
-      console.error('Error getting token balance:', error);
-      return '0';
-    }
-  }
+  };
 }
 
 export const cryptoWalletService = new CryptoWalletService();

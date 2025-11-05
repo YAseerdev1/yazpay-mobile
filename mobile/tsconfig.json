@@ -2,18 +2,18 @@
   "extends": "@tsconfig/react-native/tsconfig.json",
   "compilerOptions": {
     "strict": true,
-    "jsx": "react-native",
+    "jsx": "react-jsx",
+    "lib": ["ES2021"],
     "noEmit": true,
     "isolatedModules": true,
     "allowJs": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
+    "moduleResolution": "node",
     "resolveJsonModule": true,
     "module": "esnext",
-    "types": ["react", "react-native", "jest"],
+    "types": ["node", "react", "react-native", "jest"],
     "typeRoots": ["./node_modules/@types"],
     "paths": {
       "@/*": ["./src/*"]

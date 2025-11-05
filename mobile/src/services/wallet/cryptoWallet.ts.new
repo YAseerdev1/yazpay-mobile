@@ -1,0 +1,74 @@
+import 'react-native-get-random-values';
+import { ethers } from 'ethers';
+import { KeychainService } from '../security/keychain';
+
+const WALLET_SEED_KEY = 'yazpay_wallet_seed';
+
+export class CryptoWalletService {
+  private wallet: ethers.Wallet | null = null;
+
+  async generateWallet(): Promise<{ address: string; seedPhrase: string }> {
+    try {
+      // Create a new random wallet
+      const wallet = ethers.Wallet.createRandom();
+      
+      if (!wallet.mnemonic?.phrase) {
+        throw new Error('Failed to generate mnemonic phrase');
+      }
+      
+      this.wallet = wallet;
+      
+      // Store seed phrase securely
+      const stored = await KeychainService.saveSecureItem(WALLET_SEED_KEY, wallet.mnemonic.phrase);
+      if (!stored) {
+        console.warn('Failed to store wallet seed phrase securely');
+      }
+
+      return {
+        address: this.wallet.address,
+        seedPhrase: wallet.mnemonic.phrase,
+      };
+    } catch (error) {
+      console.error('Error generating wallet:', error);
+      throw new Error('Failed to generate wallet: ' + (error as Error).message);
+    }
+  }
+
+  async restoreWallet(seedPhrase: string): Promise<string> {
+    try {
+      this.wallet = ethers.Wallet.fromMnemonic(seedPhrase);
+      // Save the restored wallet's seed phrase
+      await KeychainService.saveSecureItem(WALLET_SEED_KEY, seedPhrase);
+      return this.wallet.address;
+    } catch (error) {
+      console.error('Error restoring wallet:', error);
+      throw new Error('Invalid seed phrase');
+    }
+  }
+
+  async getBalance(address: string): Promise<string> {
+    try {
+      // Using Ethereum mainnet provider
+      const provider = new ethers.providers.JsonRpcProvider('https://mainnet.infura.io/v3/YOUR_INFURA_PROJECT_ID');
+      const balance = await provider.getBalance(address);
+      return ethers.utils.formatEther(balance);
+    } catch (error) {
+      console.error('Error getting balance:', error);
+      return '0';
+    }
+  }
+
+  async loadExistingWallet(): Promise<string | null> {
+    try {
+      const seedPhrase = await KeychainService.getSecureItem(WALLET_SEED_KEY);
+      if (seedPhrase) {
+        this.wallet = ethers.Wallet.fromMnemonic(seedPhrase);
+        return this.wallet.address;
+      }
+      return null;
+    } catch (error) {
+      console.error('Error loading existing wallet:', error);
+      return null;
+    }
+  }
+}
